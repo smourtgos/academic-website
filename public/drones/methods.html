@@ -13,7 +13,7 @@
     <h1>Methods &amp; limitations</h1>
     <nav class="top"><a href="index.html">← Back to the tracker</a></nav>
   </header>
-  <p class="sub">This page describes the pipeline as of 11 November 2026.</p>
+  <p class="sub">This page describes the pipeline as of 11 November 2026. The audit section was added on 4 December 2026.</p>
 
   <h2>What this dataset is</h2>
   <p>A record of <strong>news-reported</strong> incidents in which a non-state actor used a drone in a way that was criminal, malicious, or reckless, from January 2020 onward. It is updated daily. Each incident is linked to the news reports it was coded from.</p>
@@ -37,9 +37,35 @@
     <li><strong>Incident linking.</strong> Different reports of the same event (initial report, arrest, sentencing) are merged into one incident. Candidate pairs must match on country, region, overlapping category, and event dates within 10 days, adjusted for date precision. A model (Claude Haiku 5.5) then judges whether each candidate pair is the same incident. Merges it is unsure about are flagged.</li>
     <li><strong>Geocoding.</strong> Place names are geocoded with OpenStreetMap Nominatim at the most specific level available. On the map, incidents are grouped by place and drawn as one circle per place, sized by count; places known only to the state or country level are shown faded. The basemap is Esri's World Light Gray Canvas.</li>
     <li><strong>Review.</strong> Records with low coder confidence, an uncertain merge, or categories that disagree across reports go into a review queue. Headline-only records enter the queue through their low confidence but are left there by policy: nothing beyond the headline can be checked. Review decisions (accept, reject, correct a field, merge, split) are stored separately and re-applied on every update, so automated runs never overwrite them.
-    <br><strong>The queue has been worked by a second model, not by a person.</strong> Every queued record with article text was re-read by Claude Fable 5.2, a stronger model than the coder, which answered one question per flag from the full article texts and said whether it was certain. Its verdicts were applied by a fixed rule. Where it agreed with the coder, the record was accepted. Where it disagreed and was certain, its correction was applied: the record excluded as outside scope or not a specific incident, a field corrected, or a wrongly merged record split into its component incidents. Where it disagreed but was uncertain, the record stays flagged with no change. Every verdict and its stated basis is kept in the project repository. A smaller pilot with Claude Opus 5.5 preceded the full run. No flagged record has been checked by a person.
+    <br><strong>The queue has been worked by a second model, not by a person.</strong> Every queued record with article text was re-read by Claude Fable 5.2, a stronger model than the coder, which answered one question per flag from the full article texts and said whether it was certain. Its verdicts were applied by a fixed rule. Where it agreed with the coder, the record was accepted. Where it disagreed and was certain, its correction was applied: the record excluded as outside scope or not a specific incident, a field corrected, or a wrongly merged record split into its component incidents. Where it disagreed but was uncertain, the record stays flagged with no change. Every verdict and its stated basis is kept in the project repository. A smaller pilot with Claude Opus 5.5 preceded the full run. No flagged record has been checked by a person, apart from those that fell in the audit sample (see Audit).
     <br>The review status appears on each record: <code>auto</code> (no decision), <code>accepted</code>, or <code>edited</code> (a field was corrected). Rejected records are not shown. The public data do not distinguish an acceptance by this rule from one by a person; nearly all accepted records are the rule's.</li>
   </ol>
+
+  <h2 id="audit">Audit of the machine coding</h2>
+  <p>In November 2026 I drew 100 incidents at random from the 2,365 then public (data of 11 November 2026, codebook version 0.5) and had them checked by hand against their news reports. A research assistant coded each incident from the reports alone, without seeing the machine's codes. Where that coding and the machine's differed (154 answers on 90 incidents), I read the reports and ruled on which was right. The table scores the machine against the audit's answers: the shared answer where the two codings agreed, and my ruling where they differed.</p>
+  <!-- Figures: review/audit/2026-11-12/score.md, section 5 ("After adjudication"), machine columns. tests/test_site.py checks this table against that file. -->
+  <div class="table-scroll"><table>
+    <tr><th>What was checked</th><th title="Incidents checked">n</th><th>Machine correct</th><th>95% interval</th><th>Kappa</th></tr>
+    <tr data-audit="inclusion (all answered rows)"><td>Belongs in the dataset</td><td>100</td><td>99 (99%)</td><td>95–100%</td><td></td></tr>
+    <tr data-audit="category"><td>Category</td><td>88</td><td>88 (100%)</td><td>96–100%</td><td>1.00</td></tr>
+    <tr data-audit="intent"><td>Intent</td><td>88</td><td>84 (95%)</td><td>89–98%</td><td>0.91</td></tr>
+    <tr data-audit="country"><td>Country</td><td>88</td><td>88 (100%)</td><td>96–100%</td><td></td></tr>
+    <tr data-audit="legal stage (exact)"><td>Legal stage, exact</td><td>86</td><td>85 (99%)</td><td>94–100%</td><td>0.98</td></tr>
+    <tr data-audit="legal stage: at least an arrest (yes/no)"><td>Legal stage, at least an arrest (yes or no)</td><td>86</td><td>86 (100%)</td><td>96–100%</td><td>1.00</td></tr>
+    <tr data-audit="counter-drone response: exact set"><td>Counter-drone response, every code right</td><td>88</td><td>77 (88%)</td><td>79–93%</td><td></td></tr>
+    <tr data-audit="counter-drone response: any vs none"><td>Counter-drone response, any or none</td><td>88</td><td>83 (94%)</td><td>87–98%</td><td>0.87</td></tr>
+  </table></div>
+  <p>n is the number of incidents checked. Intervals are Wilson 95% intervals. Kappa is the machine's agreement with the audit's answers beyond what chance alone would give; it was not computed for the rows left blank. The coded fields were checked on 88 incidents, because the first coding did not code the 12 it judged out of scope or was unsure about. I ruled 11 of those 12 into the dataset, so 11 incidents that belong have no field check. Legal stage is on 86: one answer was missing, and on one incident the reports did not settle it.</p>
+  <p><strong>What the machine got wrong in the sample.</strong></p>
+  <ul>
+    <li><strong>Scope:</strong> one incident that does not belong (photographs of a private grave site, apparently taken by drone, with no offence reported).</li>
+    <li><strong>Intent:</strong> four incidents. Three were coded unknown where the reports support malicious, and one was coded reckless where the reports leave it unknown.</li>
+    <li><strong>Legal stage:</strong> one incident, where an investigation given in a second report was missed.</li>
+    <li><strong>Counter-drone response:</strong> 11 incidents, 13 codes in all. Nine were responses in the reports that the machine missed (operator arrested 4, operator identified 3, drone seized 2). Four were responses it added that the reports do not give (one each: drone recovered, drone seized, detected by a system, other action).</li>
+  </ul>
+  <p>These errors have been corrected in the data, and the out-of-scope incident removed.</p>
+  <p><strong>Read these figures as upper bounds.</strong> Only the answers on which the two codings differed were reviewed, so an error both made counts as correct. This matters most for counter-drone responses, where a response that both codings missed is not caught. I also knew which answer was the machine's when I ruled.</p>
+  <p><strong>What the audit does not cover.</strong> The event date was not audited (the audit sheet recorded publication dates instead). Nor were the summaries or the remaining fields: place below the country level, actor, target, payload, harm, and how the drone was detected. The audit checks coding against the news reports; it says nothing about incidents the pipeline missed or about whether the reports are right. Of the 100 incidents, 16 are headline-only, and for those the check is against the headline. The sample is small, and the intervals show how far each figure could move. Incidents added since 11 November 2026 are coded the same way but were not part of the sample. The sample, both codings, every ruling and the scoring are in the project repository (<code>review/audit/2026-11-12/</code>).</p>
 
   <h2>Limitations</h2>
   <ul>
@@ -47,7 +73,7 @@
     <li><strong>Language and geography.</strong> Collection is English-language and draws on U.S. and U.K. Google News editions. Coverage of non-English-speaking countries is thin, and cross-country comparisons should not be read as differences in prevalence.</li>
     <li><strong>Changing source coverage.</strong> How much of the news Google News indexes changes over time, and the backfill (January 2020 to 18 October 2026) was collected retrospectively, while later months are collected as news appears. GDELT was part of the daily feed only from 19 October to 11 November 2026. A rise or fall over time may partly reflect collection, not events.</li>
     <li><strong>Search recall.</strong> Incidents that match none of the search queries are missed. The query list is versioned in the project repository.</li>
-    <li><strong>Machine coding.</strong> Records are coded by a language model. Flagged records with article text were re-checked by a second, stronger model (see Review); headline-only records were not re-checked; no flagged record has been checked by a person. A blind audit of a random sample from the whole dataset, which would give a dataset-level error rate, has not been done. Treat field-level counts as provisional.</li>
+    <li><strong>Machine coding.</strong> Records are coded by a language model. A hand audit of 100 randomly sampled incidents (see <a href="#audit">Audit</a>) found the machine correct on 95% to 100% of incidents for category, intent, country, and legal stage, and on 88% for the full set of counter-drone responses, where most of its errors were responses it missed. Those figures are upper bounds from a small sample, and the event date, the summaries, and several other fields were not audited. Beyond the sample, flagged records with article text were re-checked by a second, stronger model (see Review); headline-only records were not re-checked; no flagged record has been checked by a person. Treat field-level counts as provisional.</li>
     <li><strong>Summaries.</strong> Summaries are machine-written paraphrases. The linked news reports are the source of record.</li>
   </ul>
 

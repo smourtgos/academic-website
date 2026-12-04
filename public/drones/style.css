@@ -232,6 +232,7 @@ footer { color: var(--muted); font-size: 13px; padding: 22px 0 48px; max-width: 
 .prose li { margin-bottom: 8px; }
 .prose table { font: 13px var(--sans); margin: 10px 0; border-collapse: collapse; }
 .prose td, .prose th { border-bottom: 1px solid var(--rule); padding: 6px 10px 6px 0; }
+.prose th { white-space: normal; vertical-align: bottom; }
 .prose code { font-size: 13px; }
 
 /* ---------- responsive ---------- */

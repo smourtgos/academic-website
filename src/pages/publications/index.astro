@@ -20,6 +20,23 @@ for (const pub of sorted) {
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
       <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-8">Publications</h1>
 
+      <!-- Research map: built and hosted by github.com/smourtgos/research-map (GitHub Pages).
+           Edit papers.yaml / themes.yaml there; this page always loads the latest map.
+           The white panel keeps the map readable in dark mode (the map has light colors only). -->
+      <div class="mb-12">
+        <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2 border-b border-gray-200 dark:border-gray-800 pb-2">
+          Research map
+        </h2>
+        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          Papers grouped by research area; lines join papers on related topics. Point at a dot to see
+          its links, click it for the abstract, or switch to the timeline.
+        </p>
+        <div class="rounded-lg bg-white px-4 py-2 ring-1 ring-gray-200 dark:ring-gray-800">
+          <div data-research-map></div>
+        </div>
+        <script is:inline src="https://smourtgos.github.io/research-map/research-map.js"></script>
+      </div>
+
       {[...byYear.entries()].map(([year, pubs]) => (
         <div class="mb-10">
           <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-4 border-b border-gray-200 dark:border-gray-800 pb-2">
